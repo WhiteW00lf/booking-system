@@ -2,6 +2,7 @@ import {type Request, type Response } from 'express';
 import registerUser from '../services/user.service';
 import {LoginUser} from "../services/user.service";
 import AppError from "../errors/AppError.ts";
+import {createSessionToken} from "../services/session.service.ts";
 
 
 export async function Login(req: Request, res: Response) {
@@ -23,7 +24,15 @@ export async function EnterUser(req: Request, res: Response) {
     }
 
     const user = await LoginUser(email, password);
-    res.status(200).json({name: user.name,status: 'Login successfull'});
+    const session = await createSessionToken(user.id);
+    res.cookie("session", session.secret, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        expires: session.expiresAt,
+        path: "/"
+    });
+    res.status(200).json({name: user.name,status: 'Login successful'});
 }
 
 
