@@ -2,6 +2,7 @@ import {createUser, findUserByEmail, type UserData} from '../repositories/user.r
 import bcrypt from 'bcrypt';
 import AppError from "../errors/AppError.ts";
 
+
 type RegistrationInput = {
     name: string;
     email: string;
@@ -64,10 +65,12 @@ export async function LoginUser(email : string,password: string) {
     if(userFound != undefined){
          const status = await bcrypt.compare(password, userFound.passwordHash);
          if(status) {
+
              return {
                  id: userFound.id,
                  email: userFound.email,
-                 name: userFound.name,
+                 name: userFound.name
+
              }
          }else{
              throw new AppError("User and password combination does not match", 401);
