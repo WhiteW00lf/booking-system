@@ -1,5 +1,4 @@
 import {generateSessionToken} from "../utils/SessionToken.ts";
-import type {UserData} from "../repositories/user.repository.ts";
 import {createSession} from '../repositories/session.repository.ts'
 
 export  async function createSessionToken(id: string) {
