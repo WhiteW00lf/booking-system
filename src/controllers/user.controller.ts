@@ -2,7 +2,7 @@ import {type Request, type Response } from 'express';
 import registerUser from '../services/user.service';
 import {LoginUser} from "../services/user.service";
 import AppError from "../errors/AppError.ts";
-import {createSessionToken} from "../services/session.service.ts";
+import {createSessionToken, logoutSession} from "../services/session.service.ts";
 
 
 export async function Login(req: Request, res: Response) {
@@ -35,4 +35,19 @@ export async function EnterUser(req: Request, res: Response) {
     res.status(200).json({name: user.name,status: 'Login successful'});
 }
 
+export async function LogoutUser(req: Request, res: Response) {
+    const sessionToken = req.cookies?.session;
+    if (typeof sessionToken === "string" && sessionToken.length > 0) {
+        await logoutSession(sessionToken);
+    }
 
+
+    res.clearCookie("session", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/"
+
+    });
+    res.status(200).json({status: 'Logout successful'});
+}

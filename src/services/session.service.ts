@@ -1,5 +1,6 @@
 import {generateSessionToken} from "../utils/SessionToken.ts";
-import {createSession} from '../repositories/session.repository.ts'
+import {createSession, destroySessionByTokenHash} from '../repositories/session.repository.ts'
+import {createHash} from "node:crypto";
 
 export  async function createSessionToken(id: string) {
 
@@ -19,4 +20,11 @@ export  async function createSessionToken(id: string) {
         secret,
         expiresAt
     }
+}
+
+
+export async function logoutSession(token: string) {
+    const hash = createHash('sha256').update(token) .digest('hex');
+    await destroySessionByTokenHash(hash);
+
 }

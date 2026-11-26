@@ -17,3 +17,11 @@ export async function findSessionByTokenHash(tokenHash: string) {
         .limit(1);
     return result[0];
 }
+
+
+export async function destroySessionByTokenHash(tokenHash: string) {
+    const deletedSession = await db.delete(sessions)
+        .where(eq(sessions.token_hash, tokenHash))
+        .returning();
+    return deletedSession[0];
+}
