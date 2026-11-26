@@ -1,5 +1,6 @@
 import {sessions} from '../db/schema.ts';
 import db from '../index.ts'
+import { eq  } from 'drizzle-orm/sqlite-core/expressions';
 
 export type Session = typeof sessions.$inferInsert;
 
@@ -8,3 +9,11 @@ export async function createSession(sessionData: Session) {
     return insertedSession[0];
 }
 
+
+export async function findSessionByTokenHash(tokenHash: string) {
+    const result = await db.select()
+        .from(sessions)
+        .where(eq(sessions.token_hash, tokenHash))
+        .limit(1);
+    return result[0];
+}
